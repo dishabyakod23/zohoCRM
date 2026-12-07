@@ -150,10 +150,6 @@ export default function LoginPage() {
               {submitting ? 'Signing in...' : 'Sign in'}
             </button>
           </form>
-
-          <p className="mt-6 text-center text-xs text-zoho-muted">
-            Use the email and password from your Origami CRM account.
-          </p>
         </div>
       </main>
     </div>
