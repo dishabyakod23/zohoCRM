@@ -39,6 +39,16 @@
   .record-data-table tbody tr.list-table-group-row { @apply bg-neutral-50 border-t border-zoho-border; }
   .record-data-table tbody tr.list-table-group-row:hover { @apply bg-neutral-50; }
   .record-data-table tbody tr.list-table-group-row > td { @apply py-2.5; }
+  /* Column resizing: a drag handle on each header's right edge; a sized column cuts long text with "…" */
+  .record-data-table .column-resizer { @apply absolute top-0 right-0 h-full w-2 cursor-col-resize select-none touch-none z-10; }
+  .record-data-table .column-resizer::after { content: ''; @apply absolute top-1/4 bottom-1/4 right-0.5 w-0.5 rounded bg-transparent transition-colors; }
+  .record-data-table th:hover .column-resizer::after,
+  .record-data-table .column-resizer:focus-visible::after { @apply bg-zoho-border; }
+  .record-data-table .column-resizer:hover::after,
+  .record-data-table .column-resizer:active::after { @apply bg-brand-500; }
+  .record-data-table .column-resizer:focus-visible { @apply outline-none; }
+  .record-data-table .is-sized { @apply overflow-hidden text-ellipsis; }
+  body.is-resizing-column { @apply cursor-col-resize select-none; }
   .badge    { @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ring-1 ring-inset; }
 
   /* List view toolbar */

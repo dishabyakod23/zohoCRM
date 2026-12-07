@@ -489,7 +489,7 @@ export default function TeamTargetWizard() {
 
   return (
     <CRMLayout>
-      <div className="max-w-[1400px] mx-auto w-full p-4 md:p-6 space-y-4">
+      <div className="w-full p-4 md:p-6 space-y-4">
         <nav className="text-sm text-zoho-muted flex items-center gap-2 flex-wrap">
           <AppLink href="/settings" className="hover:underline">Settings</AppLink>
           <span>›</span>

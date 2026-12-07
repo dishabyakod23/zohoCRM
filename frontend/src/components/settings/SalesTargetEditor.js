@@ -221,7 +221,7 @@ export default function SalesTargetEditor({ targetId = null }) {
 
   return (
     <CRMLayout>
-      <div className="max-w-6xl mx-auto w-full p-4 md:p-6 space-y-6">
+      <div className="w-full p-4 md:p-6 space-y-6">
         <div>
           <AppLink href="/settings?sales_targets=1" className="text-xs text-brand-600 hover:underline">← Back to Pipeline &amp; Revenue Targets</AppLink>
           <h1 className="text-lg font-semibold text-zoho-text mt-2">

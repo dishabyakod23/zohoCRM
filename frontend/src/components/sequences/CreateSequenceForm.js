@@ -93,7 +93,7 @@ export default function CreateSequenceForm() {
 
   return (
     <CRMLayout>
-      <div className="p-6 max-w-5xl mx-auto w-full">
+      <div className="p-6 w-full">
         <AppLink href="/sequences" className="text-xs text-brand-600 hover:underline">← Sequences</AppLink>
         <h1 className="text-xl font-semibold text-zoho-text mt-2">Create Sequence</h1>
         <p className="text-sm text-zoho-muted mt-1">Configure sending rules, then add steps on the next screen.</p>

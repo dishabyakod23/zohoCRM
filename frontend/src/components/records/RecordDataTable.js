@@ -13,6 +13,8 @@ import { getNoteMeta, notesApiSupported, resolveListNoteTarget } from '../../lib
 import RecordNoteRowIcon from './RecordNoteRowIcon.js';
 import RecordNotesSidePanel from './RecordNotesSidePanel.js';
 import SortableEmailHeader from './SortableEmailHeader.js';
+import ColumnResizer from './ColumnResizer.js';
+import { useColumnWidths } from '../../hooks/useColumnWidths.js';
 import * as tasksApi from '../../lib/services/tasks.js';
 import * as campaignsApi from '../../lib/services/campaigns.js';
 import * as leadsApi from '../../lib/services/leads.js';
@@ -202,6 +204,13 @@ export default function RecordDataTable({
   const currentStageTarget = MODULE_PIPELINE_STAGE[moduleKey] || null;
   const noteMeta = useMemo(() => getNoteMeta(moduleKey), [moduleKey]);
   const showNotes = notesApiSupported(moduleKey);
+
+  // Columns the user dragged wider or narrower, remembered per list page.
+  const { widths: columnWidths, setColumnWidth, resetColumnWidth } = useColumnWidths(moduleKey ? `list:${moduleKey}` : '');
+  const columnWidthStyle = (columnId) => {
+    const width = columnWidths[columnId];
+    return width ? { width, minWidth: width, maxWidth: width } : undefined;
+  };
 
   const [selected, setSelected] = useState([]);
   const [allMatchingSelected, setAllMatchingSelected] = useState(false);
@@ -917,10 +926,19 @@ export default function RecordDataTable({
                   </div>
                 </th>
                 {columns.map((col) => (
-                  <th key={col.id} className={`table-th ${col.className || ''}`}>
+                  <th
+                    key={col.id}
+                    className={`table-th relative ${columnWidths[col.id] ? 'is-sized' : ''} ${col.className || ''}`}
+                    style={columnWidthStyle(col.id)}
+                  >
                     {col.sortField === 'email' && onSortChange ? (
                       <SortableEmailHeader label={col.header} sort={sort} onSortChange={onSortChange} />
                     ) : col.header}
+                    <ColumnResizer
+                      label={typeof col.header === 'string' ? col.header : col.id}
+                      onResize={(width, options) => setColumnWidth(col.id, width, options)}
+                      onReset={() => resetColumnWidth(col.id)}
+                    />
                   </th>
                 ))}
               </tr>
@@ -970,7 +988,13 @@ export default function RecordDataTable({
                       </div>
                     </td>
                     {columns.map((col) => (
-                      <td key={col.id} className={`table-td ${col.className || ''}`}>{col.cell(record)}</td>
+                      <td
+                        key={col.id}
+                        className={`table-td ${columnWidths[col.id] ? 'is-sized' : ''} ${col.className || ''}`}
+                        style={columnWidthStyle(col.id)}
+                      >
+                        {col.cell(record)}
+                      </td>
                     ))}
                   </tr>
                 );
