@@ -708,6 +708,39 @@ export function sendIntervalMinutesFromRecord(row = {}) {
   return Number.isFinite(n) && n > 0 ? n : '';
 }
 
+const timeOf = (iso) => {
+  const t = new Date(iso || '').getTime();
+  return Number.isFinite(t) ? t : null;
+};
+
+/**
+ * Estimated send time for each active enrollment, keyed by enrollment id (ISO strings).
+ * Every enrollment can be due at the same moment; the server then sends one email at a time,
+ * `intervalMinutes` apart. This lines them up in due order (then enrollment order), starting no
+ * earlier than now and no earlier than one interval after the last send. It is an estimate: the
+ * server decides the real order, and the daily send limit can push sends to a later day.
+ * Returns an empty map when no gap is set.
+ */
+export function estimateEnrollmentSendTimes(enrollments = [], intervalMinutes, { now = Date.now() } = {}) {
+  const gapMs = Number(intervalMinutes) * 60 * 1000;
+  const result = new Map();
+  if (!Number.isFinite(gapMs) || gapMs <= 0) return result;
+
+  const lastSend = (enrollments || []).reduce((max, e) => Math.max(max, timeOf(e?.last_action_at) ?? -Infinity), -Infinity);
+  const queue = (enrollments || [])
+    .filter((e) => e?.id && String(e.status || '').toUpperCase() === 'ACTIVE' && timeOf(e.next_action_at) != null)
+    .map((e, index) => ({ e, due: timeOf(e.next_action_at), order: timeOf(e.enrolled_at || e.created_at) ?? index }))
+    .sort((a, b) => a.due - b.due || a.order - b.order || String(a.e.id).localeCompare(String(b.e.id)));
+
+  let earliest = Number.isFinite(lastSend) ? lastSend + gapMs : -Infinity;
+  for (const { e, due } of queue) {
+    const at = Math.max(due, earliest, due <= now ? now : -Infinity);
+    result.set(e.id, new Date(at).toISOString());
+    earliest = at + gapMs;
+  }
+  return result;
+}
+
 export function sendIntervalMinutesForApi(value) {
   if (value === '' || value == null) return null;
   const n = Number(value);

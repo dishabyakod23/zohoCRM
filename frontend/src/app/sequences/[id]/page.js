@@ -20,7 +20,7 @@ import { usePermissions } from '../../../hooks/usePermissions.js';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue.js';
 import { getApiError } from '../../../lib/api.js';
 import * as sequencesApi from '../../../lib/services/sequences.js';
-import { formatSendDays, sequenceStatusLabel, enrollmentStatusLabel, formatDateTimeInTimezone, SEND_DAYS, formatTimezoneLabel, enrollmentProgressByStep, isSequenceSettingsDirty, canEditSequenceSteps, MAX_DAILY_SEND_LIMIT, DAILY_SEND_LIMIT_HINT, SEND_INTERVAL_HINT, MAX_SEND_INTERVAL_MINUTES, dailySendLimitError, isDailySendLimitOverMax, sendIntervalMinutesError, sendIntervalMinutesFromRecord } from '../../../lib/sequenceHelpers.js';
+import { formatSendDays, sequenceStatusLabel, enrollmentStatusLabel, formatDateTimeInTimezone, SEND_DAYS, formatTimezoneLabel, enrollmentProgressByStep, isSequenceSettingsDirty, canEditSequenceSteps, MAX_DAILY_SEND_LIMIT, DAILY_SEND_LIMIT_HINT, SEND_INTERVAL_HINT, MAX_SEND_INTERVAL_MINUTES, dailySendLimitError, isDailySendLimitOverMax, sendIntervalMinutesError, sendIntervalMinutesFromRecord, estimateEnrollmentSendTimes } from '../../../lib/sequenceHelpers.js';
 import { tokenizeSearchQuery } from '../../../lib/listSearchHelpers.js';
 import { fetchUsers } from '../../../lib/services/lookups.js';
 
@@ -147,6 +147,12 @@ export default function SequenceDetailPage() {
       })
       .catch(() => setUsers([]));
   }, [tab, usersLoaded]);
+
+  // Estimated send time per active enrollment, from the sequence's gap between emails.
+  const expectedSendTimes = useMemo(
+    () => estimateEnrollmentSendTimes(enrollments, sendIntervalMinutesFromRecord(sequence || {})),
+    [enrollments, sequence],
+  );
 
   const filteredEnrollments = useMemo(() => {
     const tokens = tokenizeSearchQuery(debouncedEnrollmentSearch);
@@ -423,6 +429,8 @@ export default function SequenceDetailPage() {
                         enrollment={e}
                         sequenceTimezone={sequence.timezone}
                         canEdit={canEdit}
+                        expectedSendAt={expectedSendTimes.get(e.id) || null}
+                        intervalMinutes={sendIntervalMinutesFromRecord(sequence || {})}
                         onUpdated={(updated) => {
                           setEnrollments((rows) => rows.map((row) => (
                             row.id === e.id

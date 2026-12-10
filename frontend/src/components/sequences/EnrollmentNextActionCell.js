@@ -16,6 +16,8 @@ export default function EnrollmentNextActionCell({
   sequenceTimezone = 'UTC',
   canEdit = false,
   onUpdated,
+  expectedSendAt = null,
+  intervalMinutes = null,
 }) {
   const { showToast } = useToast();
   const [editing, setEditing] = useState(false);
@@ -106,17 +108,31 @@ export default function EnrollmentNextActionCell({
     );
   }
 
+  // Shown when the send gap puts this person's email later than the step's due time.
+  const showExpected = expectedSendAt && displayAt
+    && Math.abs(new Date(expectedSendAt).getTime() - new Date(displayAt).getTime()) >= 60 * 1000;
+
   return (
-    <div className="flex items-center gap-2 flex-wrap">
-      <span className="text-xs">
-        {displayAt
-          ? formatDateTimeInTimezone(displayAt, tz)
-          : '—'}
-      </span>
-      {editable && (
-        <button type="button" onClick={startEdit} className="text-xs text-brand-600 hover:underline">
-          Edit
-        </button>
+    <div>
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="text-xs">
+          {displayAt
+            ? formatDateTimeInTimezone(displayAt, tz)
+            : '—'}
+        </span>
+        {editable && (
+          <button type="button" onClick={startEdit} className="text-xs text-brand-600 hover:underline">
+            Edit
+          </button>
+        )}
+      </div>
+      {showExpected && (
+        <p
+          className="text-[11px] text-zoho-muted mt-0.5"
+          title={`Estimate: emails go out ${intervalMinutes} minute${Number(intervalMinutes) === 1 ? '' : 's'} apart, so this one is expected later than its due time.`}
+        >
+          Expected to send ~{formatDateTimeInTimezone(expectedSendAt, tz)}
+        </p>
       )}
     </div>
   );
